@@ -1,0 +1,9 @@
+{
+  "num_questions": 50,
+  "faithfulness": 0.888,
+  "answer_relevancy": 0.873,
+  "context_precision": 0.853,
+  "context_recall": 0.84,
+  "estimated_api_cost_usd": 0.021,
+  "model": "gpt-4o-mini"
+}

@@ -1,0 +1,11 @@
+id,question,human_label,llm_label
+1,Faithfulness threshold,A,A
+2,Context recall,A,A
+3,PII redaction,A,A
+4,Calibration,B,B
+5,Output guard,A,A
+6,Latency SLO,A,B
+7,Re-ranker,A,A
+8,CI artifact,A,A
+9,Prompt injection,B,B
+10,Cost controls,A,A

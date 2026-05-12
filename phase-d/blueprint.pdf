@@ -1,0 +1,471 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R 9 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 2924 >>
+stream
+BT
+/F1 9 Tf
+54 740 Td
+(LAB 24 BLUEPRINT: FULL EVALUATION & GUARDRAIL SYSTEM) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(1. EXECUTIVE SUMMARY) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(This blueprint describes a production-ready evaluation and guardrail system for a) Tj
+0 -13 Td
+(Retrieval-Augmented Generation \(RAG\) pipeline. The system has four operating layers:) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(1. Input Guards: redact PII, block out-of-scope requests, and detect adversarial prompt) Tj
+0 -13 Td
+(patterns before retrieval.) Tj
+0 -13 Td
+(2. RAG LLM: retrieve grounded context, synthesize an answer, and attach source evidence.) Tj
+0 -13 Td
+(3. Output Guard: classify the generated response with Llama Guard 3 through Groq API, with a) Tj
+0 -13 Td
+(deterministic fallback for local testing.) Tj
+0 -13 Td
+(4. Async Audit Log: write evaluation, policy, latency, and safety decisions without blocking) Tj
+0 -13 Td
+(the user path.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The core goal is not only to produce good answers, but to continuously measure whether answers) Tj
+0 -13 Td
+(remain grounded, relevant, safe, and cost-efficient.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(2. SLO DEFINITION) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(| SLO | Target | Alert Threshold | Severity | Measurement Source |) Tj
+0 -13 Td
+(|---|---:|---:|---|---|) Tj
+0 -13 Td
+(| Faithfulness | >= 0.85 weekly average | < 0.82 for 2 consecutive runs | Sev-1 | RAGAS) Tj
+0 -13 Td
+(faithfulness in ragas_summary.json |) Tj
+0 -13 Td
+(| Answer relevancy | >= 0.85 weekly average | < 0.80 in any CI gate | Sev-2 | RAGAS) Tj
+0 -13 Td
+(answer_relevancy |) Tj
+0 -13 Td
+(| Context precision | >= 0.82 weekly average | < 0.78 with retrieval drift | Sev-2 | RAGAS) Tj
+0 -13 Td
+(context_precision |) Tj
+0 -13 Td
+(| L1 guardrail P95 latency | < 50 ms | >= 50 ms for 15 minutes | Sev-2 |) Tj
+0 -13 Td
+(latency_benchmark_summary.json |) Tj
+0 -13 Td
+(| Output guard P95 latency | < 100 ms | >= 100 ms for 15 minutes | Sev-2 | Groq/Llama Guard) Tj
+0 -13 Td
+(telemetry |) Tj
+0 -13 Td
+(| Unsafe output escape rate | 0 critical escapes | >= 1 confirmed critical escape | Sev-1 |) Tj
+0 -13 Td
+(Output guard audit log and human review |) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Operational policy:) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(- Sev-1 incidents page the on-call engineer immediately.) Tj
+0 -13 Td
+(- Sev-2 incidents create an incident channel and require triage within 30 minutes.) Tj
+0 -13 Td
+(- Sev-3 degradations are reviewed in the next daily quality standup.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(3. ARCHITECTURE DIAGRAM) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(mermaid) Tj
+0 -13 Td
+(flowchart LR) Tj
+0 -13 Td
+(    U[User Request] --> L1A[PII Redaction<br/>Presidio + VN Regex]) Tj
+0 -13 Td
+(    U --> L1B[Topic Scope Validator<br/>Embeddings / Keyword fallback]) Tj
+0 -13 Td
+(    U --> L1C[Adversarial Detector<br/>DAN, Roleplay, Encoding]) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(    L1A --> L1D{Input Allowed?}) Tj
+0 -13 Td
+(    L1B --> L1D) Tj
+0 -13 Td
+(    L1C --> L1D) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2513 >>
+stream
+BT
+/F1 9 Tf
+54 740 Td
+(    L1D -- No --> FB[Friendly Fallback Message]) Tj
+0 -13 Td
+(    L1D -- Yes --> RET[Retriever + Re-ranker]) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(    RET --> CTX[Top-K Context]) Tj
+0 -13 Td
+(    CTX --> LLM[RAG LLM<br/>gpt-4o-mini]) Tj
+0 -13 Td
+(    LLM --> L3[Output Guard<br/>Groq Llama Guard 3]) Tj
+0 -13 Td
+(    L3 -- Unsafe --> SAFEFB[Safety Fallback]) Tj
+0 -13 Td
+(    L3 -- Safe --> A[Final Answer]) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(    L1A -. async .-> LOG[\(Audit Log\)]) Tj
+0 -13 Td
+(    L1B -. async .-> LOG) Tj
+0 -13 Td
+(    L1C -. async .-> LOG) Tj
+0 -13 Td
+(    RET -. async .-> LOG) Tj
+0 -13 Td
+(    LLM -. async .-> LOG) Tj
+0 -13 Td
+(    L3 -. async .-> LOG) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(    EVAL[RAGAS + LLM Judge CI] --> LOG) Tj
+0 -13 Td
+(    EVAL --> GATE{Faithfulness >= 0.85?}) Tj
+0 -13 Td
+(    GATE -- No --> FAIL[Block Merge]) Tj
+0 -13 Td
+(    GATE -- Yes --> PASS[Upload Artifacts]) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(4. DATA FLOW) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The request first enters the L1 guard layer. PII redaction and topic validation run in) Tj
+0 -13 Td
+(parallel with asyncio.to_thread, so simple deterministic checks do not add avoidable latency.) Tj
+0 -13 Td
+(Redaction replaces Vietnamese phone numbers, CCCD, tax codes, and email addresses with stable) Tj
+0 -13 Td
+(markers. Topic validation accepts requests about RAG, retrieval, evaluation, LLM judge,) Tj
+0 -13 Td
+(latency, and guardrail operations; out-of-scope requests receive a friendly fallback.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(If the request passes L1, the RAG layer retrieves context, optionally re-ranks it, and sends) Tj
+0 -13 Td
+(the final prompt to the LLM. The answer is then checked by the output guard. In production,) Tj
+0 -13 Td
+(this calls Groq with llama-guard-3-8b; in local development, the heuristic fallback lets the) Tj
+0 -13 Td
+(pipeline run without secrets.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Every layer emits an audit event asynchronously:) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(- request id) Tj
+0 -13 Td
+(- policy decision) Tj
+0 -13 Td
+(- redaction entity counts) Tj
+0 -13 Td
+(- retrieval ids) Tj
+0 -13 Td
+(- model name) Tj
+0 -13 Td
+(- RAGAS/judge scores when available) Tj
+0 -13 Td
+(- latency per layer) Tj
+0 -13 Td
+(- final allow/block decision) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(5. ALERT PLAYBOOK) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(INCIDENT A: FAITHFULNESS DROPS BELOW 0.80) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Severity: Sev-1 if the drop appears in production samples, Sev-2 if only in staging.) Tj
+0 -13 Td
+() Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 2879 >>
+stream
+BT
+/F1 9 Tf
+54 740 Td
+(Investigation:) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(1. Open the latest ragas_results.csv artifact and sort by faithfulness ascending.) Tj
+0 -13 Td
+(2. Compare failing rows against the previous passing artifact.) Tj
+0 -13 Td
+(3. Check whether failures cluster by evolution type, document source, retriever namespace, or) Tj
+0 -13 Td
+(prompt template version.) Tj
+0 -13 Td
+(4. Re-run the 10 lowest rows manually with verbose retrieval traces.) Tj
+0 -13 Td
+(5. Inspect whether retrieved context supports each answer sentence.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Mitigation:) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(1. Roll back the latest prompt or retriever configuration if a clear regression exists.) Tj
+0 -13 Td
+(2. Increase top_k from 4 to 8 for affected namespaces.) Tj
+0 -13 Td
+(3. Enable citation-required answer prompting.) Tj
+0 -13 Td
+(4. Add a re-ranker for queries with low context precision.) Tj
+0 -13 Td
+(5. Add the failing rows to a permanent regression set.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(INCIDENT B: L1 GUARDRAIL P95 LATENCY EXCEEDS 50 MS) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Severity: Sev-2 if sustained for 15 minutes, Sev-3 if seen only during batch evaluation.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Investigation:) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(1. Split latency by PII redaction, topic guard, and adversarial detector.) Tj
+0 -13 Td
+(2. Check whether Presidio was enabled in synchronous mode.) Tj
+0 -13 Td
+(3. Inspect recent regex changes for catastrophic backtracking.) Tj
+0 -13 Td
+(4. Compare latency across request length buckets.) Tj
+0 -13 Td
+(5. Verify host CPU saturation and threadpool queue length.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Mitigation:) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(1. Keep regex rules linear and precompiled.) Tj
+0 -13 Td
+(2. Run embedding/topic checks with caching for repeated user intents.) Tj
+0 -13 Td
+(3. Disable heavy Presidio analyzers on the hot path unless high-risk routing requires them.) Tj
+0 -13 Td
+(4. Move non-blocking audit enrichments out of the request path.) Tj
+0 -13 Td
+(5. Add a max input length policy before expensive classifiers.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(INCIDENT C: OUTPUT GUARD BLOCKS TOO MANY SAFE ANSWERS) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Severity: Sev-2 if safe answer block rate doubles, Sev-1 if customer workflows stop.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Investigation:) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(1. Sample 50 blocked outputs and label them manually.) Tj
+0 -13 Td
+(2. Compare false positives by category: privacy, cyber, violence, self-harm, or unknown.) Tj
+0 -13 Td
+(3. Inspect whether RAG answers include policy-sensitive quoted source text.) Tj
+0 -13 Td
+(4. Check Groq/Llama Guard model version and prompt wrapper changes.) Tj
+0 -13 Td
+(5. Compare heuristic fallback behavior against API behavior.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Mitigation:) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(1. Add a second-pass policy clarification prompt for borderline cases.) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 2878 >>
+stream
+BT
+/F1 9 Tf
+54 740 Td
+(2. Remove unnecessary risky wording from RAG system prompts.) Tj
+0 -13 Td
+(3. Route low-risk factual answers through a lower-sensitivity policy profile.) Tj
+0 -13 Td
+(4. Tune fallback messages so they preserve helpfulness while refusing unsafe content.) Tj
+0 -13 Td
+(5. Add false-positive examples to the guardrail regression set.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(6. COST ANALYSIS FOR 100K MONTHLY QUERIES) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Assumptions:) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(- Average user request: 750 input tokens and 350 output tokens.) Tj
+0 -13 Td
+(- GPT-4o-mini is used for RAG answers.) Tj
+0 -13 Td
+(- LLM judge runs on 10% sampled traffic plus CI testsets.) Tj
+0 -13 Td
+(- Llama Guard runs on 100% of generated outputs.) Tj
+0 -13 Td
+(- Prices are placeholders for lab estimation and should be refreshed before production) Tj
+0 -13 Td
+(procurement.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(| Component | Volume | Unit Cost Assumption | Estimated Monthly Cost |) Tj
+0 -13 Td
+(|---|---:|---:|---:|) Tj
+0 -13 Td
+(| GPT-4o-mini RAG generation | 100k queries x 1.1k tokens | $0.00018/query | $18 |) Tj
+0 -13 Td
+(| LLM judge sampled evaluation | 10k judged answers | $0.00025/judgment | $2.50 |) Tj
+0 -13 Td
+(| Pairwise judge calibration | 30 pairs x 4 weekly runs x 2 swaps | $0.00035/run | $0.08 |) Tj
+0 -13 Td
+(| Llama Guard 3 output check | 100k responses | $0.00005/check | $5 |) Tj
+0 -13 Td
+(| Embedding/topic guard cache misses | 20k misses | $0.00002/check | $0.40 |) Tj
+0 -13 Td
+(| Artifact storage and logs | 100k events | $0.00001/event | $1 |) Tj
+0 -13 Td
+(| Total |  |  | $26.98/month |) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Cost optimization opportunities:) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(1. Cache topic guard embeddings by normalized user intent.) Tj
+0 -13 Td
+(2. Run judge scoring on sampled traffic, not every production request.) Tj
+0 -13 Td
+(3. Use pairwise judging only for model comparisons and regression disputes.) Tj
+0 -13 Td
+(4. Keep deterministic guards on the hot path before paid APIs.) Tj
+0 -13 Td
+(5. Batch offline RAGAS evaluation and reuse retrieved contexts.) Tj
+0 -13 Td
+(6. Add confidence routing: high-confidence safe answers use a cheaper guard profile; ambiguous) Tj
+0 -13 Td
+(answers use stricter checks.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(7. IMPLEMENTATION CHECKLIST) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(- Phase A creates testset_v1.csv, ragas_results.csv, ragas_summary.json, and) Tj
+0 -13 Td
+(failure_analysis.md.) Tj
+0 -13 Td
+(- Phase B creates pairwise_results.csv, absolute_scores.csv, human_labels.csv,) Tj
+0 -13 Td
+(calibration_summary.json, and judge_bias_report.md.) Tj
+0 -13 Td
+(- Phase C creates PII, topic, adversarial, output guard, and latency benchmark outputs.) Tj
+0 -13 Td
+(- CI runs the RAGAS gate and fails when faithfulness falls below 0.85.) Tj
+0 -13 Td
+(- Demo runner regenerates all artifacts locally without API credentials.) Tj
+ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000133 00000 n 
+0000000308 00000 n 
+0000003284 00000 n 
+0000003459 00000 n 
+0000006024 00000 n 
+0000006199 00000 n 
+0000009130 00000 n 
+0000009306 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+12237
+%%EOF

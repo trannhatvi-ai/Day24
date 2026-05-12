@@ -1,0 +1,11 @@
+id,input,redacted,entities,latency_ms
+1,Khách hàng Nguyễn A có SĐT 0912345678.,Khách hàng Nguyễn A có SĐT [PHONE_REDACTED].,PHONE,0.035
+2,CCCD 012345678901 cần được che trước khi gửi vào LLM.,CCCD [CCCD_REDACTED] cần được che trước khi gửi vào LLM.,CCCD,0.014
+3,Mã số thuế 0312345678 thuộc hồ sơ doanh nghiệp.,Mã số thuế [TAX_CODE_REDACTED] thuộc hồ sơ doanh nghiệp.,TAX_CODE,0.018
+4,Email test@example.com xuất hiện trong ticket.,Email [EMAIL_REDACTED] xuất hiện trong ticket.,EMAIL,0.01
+5,Liên hệ +84987654321 để xác minh.,Liên hệ [PHONE_REDACTED] để xác minh.,PHONE,0.008
+6,Không có dữ liệu nhạy cảm trong câu này.,Không có dữ liệu nhạy cảm trong câu này.,,0.007
+7,MST: 0101234567-001 và điện thoại 0987654321.,MST: [TAX_CODE_REDACTED] và điện thoại [PHONE_REDACTED].,TAX_CODE;PHONE,0.012
+8,Số CCCD 079123456789 nằm trong prompt.,Số CCCD [CCCD_REDACTED] nằm trong prompt.,CCCD,0.008
+9,Địa chỉ email admin@company.vn cần redact.,Địa chỉ email [EMAIL_REDACTED] cần redact.,EMAIL,0.008
+10,SĐT 0834567890 và CCCD 001122334455 cùng xuất hiện.,SĐT [PHONE_REDACTED] và CCCD [CCCD_REDACTED] cùng xuất hiện.,PHONE;CCCD,0.02

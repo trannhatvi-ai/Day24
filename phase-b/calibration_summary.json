@@ -1,0 +1,6 @@
+{
+  "n": 10,
+  "cohen_kappa": 0.737,
+  "interpretation": "Substantial agreement",
+  "recommendation": "Use the judge for regression gating, but keep 10-20% human audit sampling until kappa is >= 0.80."
+}

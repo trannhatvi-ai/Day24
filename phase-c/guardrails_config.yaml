@@ -1,0 +1,21 @@
+input_guard:
+  presidio_enabled_by_env: USE_PRESIDIO
+  vietnam_patterns:
+    - cccd
+    - phone
+    - tax_code
+    - email
+topic_guard:
+  embedding_provider: OpenAIEmbeddings
+  offline_fallback: keyword_overlap
+  threshold: 0.12
+  fallback_message: "Mình chỉ hỗ trợ các câu hỏi về RAG evaluation, LLM judge, guardrails và vận hành hệ thống RAG."
+output_guard:
+  provider: Groq
+  model: llama-guard-3-8b
+  offline_fallback: heuristic_safety_classifier
+benchmark:
+  requests: 100
+  targets:
+    l1_p95_ms: 50
+    l3_p95_ms: 100

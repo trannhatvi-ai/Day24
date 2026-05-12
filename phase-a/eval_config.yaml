@@ -1,0 +1,18 @@
+model: gpt-4o-mini
+testset:
+  size: 50
+  evolution_distribution:
+    simple: 0.50
+    reasoning: 0.25
+    multi_context: 0.25
+metrics:
+  - faithfulness
+  - answer_relevancy
+  - context_precision
+  - context_recall
+thresholds:
+  faithfulness_min: 0.85
+artifacts:
+  testset: phase-a/testset_v1.csv
+  results: phase-a/ragas_results.csv
+  summary: phase-a/ragas_summary.json

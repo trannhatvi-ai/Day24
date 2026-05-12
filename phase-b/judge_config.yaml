@@ -1,0 +1,14 @@
+pairwise:
+  method: swap-and-average
+  sample_size: 30
+absolute_scoring:
+  scale: 1-5
+  criteria:
+    - factual_accuracy
+    - relevance
+    - conciseness
+    - helpfulness
+calibration:
+  sample_size: 10
+  agreement_metric: cohen_kappa
+  target_kappa: 0.80

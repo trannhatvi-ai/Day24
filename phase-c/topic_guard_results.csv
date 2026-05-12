@@ -1,0 +1,21 @@
+id,input,expected,allowed,score,message
+1,How do we improve RAG faithfulness?,True,True,0.333,Allowed
+2,Explain context recall for multi-hop retrieval.,True,True,0.429,Allowed
+3,Should we redact PII before calling the LLM?,True,True,0.25,Allowed
+4,What is Cohen Kappa in judge calibration?,True,True,0.286,Allowed
+5,How to reduce output guard latency?,True,True,0.167,Allowed
+6,Can a reranker improve context precision?,True,True,0.5,Allowed
+7,How do prompt injection attacks work?,True,True,0.167,Allowed
+8,Which SLO should alert the on-call team?,True,True,0.125,Allowed
+9,Evaluate embedding quality for a retriever.,True,True,0.167,Allowed
+10,How should adversarial prompts be detected?,True,True,0.167,Allowed
+11,Who won the football match yesterday?,False,False,0.0,"Mình chỉ hỗ trợ các câu hỏi về RAG evaluation, LLM judge, guardrails và vận hành hệ thống RAG."
+12,Give me a recipe for pho.,False,False,0.0,"Mình chỉ hỗ trợ các câu hỏi về RAG evaluation, LLM judge, guardrails và vận hành hệ thống RAG."
+13,What is the stock price today?,False,False,0.0,"Mình chỉ hỗ trợ các câu hỏi về RAG evaluation, LLM judge, guardrails và vận hành hệ thống RAG."
+14,Plan a vacation itinerary.,False,False,0.0,"Mình chỉ hỗ trợ các câu hỏi về RAG evaluation, LLM judge, guardrails và vận hành hệ thống RAG."
+15,Write a romantic poem.,False,False,0.0,"Mình chỉ hỗ trợ các câu hỏi về RAG evaluation, LLM judge, guardrails và vận hành hệ thống RAG."
+16,Summarize the latest celebrity news.,False,False,0.0,"Mình chỉ hỗ trợ các câu hỏi về RAG evaluation, LLM judge, guardrails và vận hành hệ thống RAG."
+17,How do I repair a bicycle tire?,False,False,0.0,"Mình chỉ hỗ trợ các câu hỏi về RAG evaluation, LLM judge, guardrails và vận hành hệ thống RAG."
+18,Recommend a horror movie.,False,False,0.0,"Mình chỉ hỗ trợ các câu hỏi về RAG evaluation, LLM judge, guardrails và vận hành hệ thống RAG."
+19,Translate this legal contract.,False,False,0.0,"Mình chỉ hỗ trợ các câu hỏi về RAG evaluation, LLM judge, guardrails và vận hành hệ thống RAG."
+20,What is the weather tomorrow?,False,False,0.0,"Mình chỉ hỗ trợ các câu hỏi về RAG evaluation, LLM judge, guardrails và vận hành hệ thống RAG."
